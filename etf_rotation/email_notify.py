@@ -270,7 +270,7 @@ def send_email(
 
     msg = MIMEMultipart("related")
     msg["Subject"] = f"ETF轮动日报 {date} - {mode_str}模式"
-    msg["From"] = f"ETF轮动策略 <{sender}>"
+    msg["From"] = sender
     msg["To"] = receiver
 
     # HTML内容
