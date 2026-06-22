@@ -1,0 +1,76 @@
+name: ETF轮动策略 - 每日自动执行
+
+# 触发条件:
+#   1. 每个交易日(周一至周五) 北京时间 17:10 (收盘后) 自动运行
+#   2. 支持手动触发 (workflow_dispatch)
+#
+# 首次使用:
+#   1. 将项目推送到GitHub
+#   2. 在仓库 Settings → Secrets and variables → Actions 中添加:
+#      - QQ_EMAIL_SENDER:    发件人QQ邮箱地址
+#      - QQ_EMAIL_AUTH_CODE: QQ邮箱SMTP授权码
+#      - QQ_EMAIL_RECEIVER:  收件人邮箱地址
+#   3. 授权码获取: QQ邮箱 → 设置 → 账户 → POP3/SMTP服务 → 生成授权码
+
+on:
+  schedule:
+    # cron时区为UTC, 北京时间17:10 = UTC 09:10
+    # 仅工作日运行(周一至周五)
+    - cron: '10 9 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '策略版本 (1-4)'
+        required: false
+        default: '1'
+      send_email:
+        description: '是否发送邮件'
+        required: false
+        default: 'true'
+
+jobs:
+  run-strategy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./etf_rotation
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: 安装依赖
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: 运行ETF轮动策略
+        env:
+          QQ_EMAIL_SENDER: ${{ secrets.QQ_EMAIL_SENDER }}
+          QQ_EMAIL_AUTH_CODE: ${{ secrets.QQ_EMAIL_AUTH_CODE }}
+          QQ_EMAIL_RECEIVER: ${{ secrets.QQ_EMAIL_RECEIVER }}
+        run: |
+          VERSION="${{ github.event.inputs.version || '1' }}"
+          echo "====== ETF轮动策略 V${VERSION} ======"
+          echo "日期: $(date '+%Y-%m-%d %H:%M:%S')"
+          python3 main.py -v ${VERSION} --email
+
+      - name: 保存信号文件
+        uses: actions/upload-artifact@v4
+        with:
+          name: signal-${{ github.run_number }}
+          path: etf_rotation/signals/
+          retention-days: 90
+
+      - name: 保存回测图表
+        uses: actions/upload-artifact@v4
+        with:
+          name: backtest-${{ github.run_number }}
+          path: etf_rotation/backtest/
+          retention-days: 30

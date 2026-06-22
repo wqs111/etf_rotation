@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+
+# ETF Rotation - data/cache (generated, not source)
+etf_rotation/etf_daily/
+etf_rotation/data/
+etf_rotation/signals/
+etf_rotation/backtest/
+etf_rotation/__pycache__/
+rotation_cache/
+rotation_results/
+
+# Archives
+*.tar.gz
+*.zip
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp

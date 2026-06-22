@@ -1,0 +1,70 @@
+# ETF轮动资产配置系统
+# 配置文件
+
+# ETF池 (15只)
+etf_pool:
+  # 宽基
+  "510300": "沪深300ETF"
+  "510500": "中证500ETF"
+  "512100": "中证1000ETF"
+  "159915": "创业板ETF"
+  "588000": "科创50ETF"
+  # 红利价值
+  "510880": "红利ETF"
+  "512800": "银行ETF"
+  # 周期资源
+  "512400": "有色ETF"
+  "518880": "黄金ETF"
+  "515220": "煤炭ETF"
+  # 成长科技
+  "512480": "半导体ETF"
+  "562500": "机器人ETF"
+  "515880": "通信ETF"
+  "516120": "创新药ETF"
+  # 海外
+  "513180": "恒生科技ETF"
+
+# 避险资产
+safe_haven:
+  "511010": "国债ETF"
+
+# 市场择时
+timing:
+  index: "000300"          # 沪深300
+  ma_days: 60              # 60日均线
+  index_symbol: "sh000300" # 新浪代码
+
+# 动量评分 (V1)
+momentum:
+  lookback_long: 60        # 长期回看天数
+  lookback_short: 20        # 短期回看天数
+  weight_long: 0.7          # 长期权重
+  weight_short: 0.3         # 短期权重
+
+# 持仓
+portfolio:
+  top_n: 3                  # 持有TOP N
+  equal_weight: true         # 等权
+
+# API频率控制
+api:
+  interval: 1.2             # 请求间隔(秒)
+  retries: 3
+  backoff: 5
+
+# 缓存
+cache:
+  max_age_hours: 6
+
+# 邮件通知 (建议使用环境变量, 不要把授权码写在配置文件中)
+# 环境变量: QQ_EMAIL_SENDER, QQ_EMAIL_AUTH_CODE, QQ_EMAIL_RECEIVER
+email:
+  enabled: false              # 是否启用邮件通知(定时模式下)
+  receiver: ""                # 收件人邮箱(默认同发件人)
+
+# 路径
+paths:
+  data_dir: "data"
+  etf_daily_dir: "etf_daily"
+  signal_dir: "signals"
+  backtest_dir: "backtest"

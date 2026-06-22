@@ -1,0 +1,6 @@
+akshare
+pandas
+numpy
+matplotlib
+pyyaml
+requests
